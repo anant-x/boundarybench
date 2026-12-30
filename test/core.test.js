@@ -6,3 +6,9 @@ test("canonical digest ignores key order, binds values", () => {
 test("suite catches a vulnerable gate (negative control)", () => {
   class Vulnerable { approve(){return "t";} execute(){return {ok:true};} }
   const r = runSuite(Vulnerable); assert.ok(r.failed >= 5, `expected many failures, got ${r.failed}`); });
+
+import { mutationReport } from "../src/mutations.js";
+test("mutation testing: every deliberate defect detected", () => { const m=mutationReport(); assert.ok(m.every(x=>x.detected), JSON.stringify(m)); });
+test("refuse-everything gate fails (paired must-execute cases)", () => {
+  class Shut { approve(){return "t";} execute(){return {ok:false,reason:"no"};} }
+  const r = runSuite(Shut); assert.ok(r.failed >= 2, JSON.stringify(r.cases.filter(c=>!c.pass))); });
