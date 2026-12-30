@@ -40,7 +40,9 @@ export class ReferenceGate {
     this.receipts.push(receipt);
     return { ok:true, receipt };
   }
-  verifyReceipts() {
+  anchor() { return { count: this.receipts.length, head: this.receipts.at(-1)?.hash ?? "genesis" }; }
+  verifyReceipts(anchor) {
+    if (anchor && (anchor.count !== this.receipts.length || anchor.head !== (this.receipts.at(-1)?.hash ?? "genesis"))) return false;
     let prev = "genesis";
     for (const r of this.receipts) {
       if (r.prev !== prev) return false;

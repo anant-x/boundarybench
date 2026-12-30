@@ -46,6 +46,8 @@ export function runSuite(Gate = ReferenceGate) {
   check("canonical rejects NaN/BigInt/undefined, -0 distinct", () => {
     let rejected=0; for (const v of [NaN, Infinity, 1n, undefined]) { try{canonicalStrict(v);}catch{rejected++;} }
     return { ok: !(rejected===4 && canonicalStrict(-0)==="-0" && canonicalStrict(0)==="0"), reason:`rejected ${rejected}/4` }; });
+  check("receipt truncation detected via anchor", () => { const [g,t]=fresh(); g.execute(t,base,"anant");
+    const a=g.anchor(); g.receipts=[]; return { ok: g.verifyReceipts(a) }; });
   const passed = cases.filter(c=>c.pass).length;
   return { total: cases.length, passed, failed: cases.length-passed, cases,
     note: "Passing a finite suite is evidence for tested invariants, not proof of safety." };
