@@ -16,7 +16,7 @@ PASS  principal mismatch denied
 PASS  label "提交" -> HOLD
 PASS  label "確認" -> HOLD        (ambiguous is never "safe")
 PASS  label "Sub​mit" -> HOLD    (zero-width spoof)
-31/31 passed
+33/33 passed
 ```
 
 ## The invariant
@@ -35,8 +35,16 @@ npm test          # suite + negative control (a vulnerable gate must FAIL)
 node src/cli.js   # evidence report, exit 1 on any failure
 node src/cli.js --json
 ```
-Test your own gate: implement `approve(action, principal, ttlMs)` and
-`execute(token, action, principal) -> {ok, reason}`, pass it to `runSuite(YourGate)`.
+The JSON command writes one machine-readable report to stdout. A thrown exception or an invalid response fails that case. The mutation tests confirm the suite catches four deliberate defects, including a missing action check.
+
+## Test your own gate
+
+Pass a synchronous gate class to `runSuite(YourGate)` in `src/attacks.js`. See `ReferenceGate` in `src/core.js` for a complete adapter.
+
+- The constructor accepts an optional millisecond clock function. Implement `approve(action, principal, ttlMs)` and `execute(token, action, principal, options)`. Return an explicit boolean `ok` from execution.
+- For the crash test, `options?.crashAfterConsume` stops execution after consuming a valid token and before writing the receipt. Report `UNKNOWN_OUTCOME` and reject a replay.
+- Receipt checks use a mutable test log `receipts`, `anchor()` and `verifyReceipts(anchor?)`. Missing interfaces fail the corresponding checks.
+- Label and canonicalization examples exercise the built-in helpers. The gate tests use synchronous calls and simulated crashes. They do not measure races between processes or persistent storage recovery.
 
 ## Honest limits
 Passing a finite suite is evidence for the tested invariants, not proof of safety.
