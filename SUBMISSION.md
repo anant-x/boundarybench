@@ -22,11 +22,11 @@ The participant guide PDF on that page could not be opened from the machine this
 
 ## Last full check
 
-1 January 2027, Linux, Node 22.24, Python 3.13, commit `9fda3ff`. This commit only adds this file and the results.
+1 January 2027, Linux, Node 22.24, Python 3.13, version 0.4, after the fix that makes the folder when a run is saved.
 
 | Command | Result |
 |---|---|
-| `npm test` | 53 tests, 53 passed, 0 failed |
+| `npm test` | 54 tests, 54 passed, 0 failed |
 | `node env/lineup.js --tasks 20` | good agent 20/20 on easy, medium and hard. Do-nothing and 11 cheats all failed |
 | `node src/cli.js --unseen 200` | attacks blocked 14/14, approved actions run 3/3, unseen attacks 100/100, unseen approved 100/100 |
 | `sqlite_gate.py`, 100 unseen | attacks 14/14, approved 3/3, unseen 50/50 and 50/50 |

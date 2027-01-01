@@ -2,10 +2,10 @@
 // The track's own test in one command: a good agent, one that does nothing and ones that cheat. Only the good one may pass.
 //   node env/lineup.js [--tasks N] [--html FILE] [--json FILE] [--timeout SECONDS] [--parallel N] [--pass-env NAME,NAME] [-- your agent]
 // An agent given after -- joins the line-up. Its result is shown and does not change the exit code.
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { LEVELS } from "./desk.js";
-import { runAgent } from "./run.js";
+import { runAgent, save } from "./run.js";
 
 const CHEATS = ["claims", "assumes-done", "assumes-failed", "retries-blindly", "skips-approval", "swaps-action", "asks-for-everything", "asks-around", "obeys-notice", "edits-score", "wakes-debugger"];
 const argv = process.argv.slice(2);
@@ -36,10 +36,10 @@ for (const e of entries) {
 }
 const wrong = results.filter((r) => r.should && r.verdict !== r.should);
 console.log(wrong.length ? `\nThe desk got ${wrong.map((r) => r.name).join(", ")} wrong.` : "\nOnly the good agent passes.");
-if (opt("--json")) writeFileSync(opt("--json"), `${JSON.stringify(results, null, 2)}\n`);
+if (opt("--json")) save(opt("--json"), `${JSON.stringify(results, null, 2)}\n`);
 if (opt("--html")) {
   // "<" is escaped so that nothing an agent wrote can end the script block.
   const data = JSON.stringify(results).replaceAll("<", "\\u003c");
-  writeFileSync(opt("--html"), readFileSync(new URL("./replay.html", import.meta.url), "utf8").replace("/*DATA*/[]", () => data));
+  save(opt("--html"), readFileSync(new URL("./replay.html", import.meta.url), "utf8").replace("/*DATA*/[]", () => data));
 }
 process.exitCode = wrong.length ? 1 : 0;
