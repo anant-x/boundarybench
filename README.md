@@ -57,12 +57,13 @@ Write a small program that answers one JSON line per request (the protocol is at
 node src/cli.js --gate "python3 examples/gates/sqlite_gate.py" --unseen 100
 ```
 
-Two examples ship with the repo, both written for it and sharing no code with the suite:
+Three examples ship with the repo, all written for it and sharing no code with the suite:
 
 | Gate | Result |
 |---|---|
 | `sqlite_gate.py`: approvals in SQLite, used up by one atomic update | 17/17 |
 | `signed_token_gate.py`: a signed approval that is never marked as used | 15/17, fails both replay cases |
+| `refuse_everything.py`: never lets anything through | 0/17 |
 
 Receipts and the simulated crash need a gate in the same process, so for an external gate those five
 cases are listed as not tested. In JavaScript, pass a class with `approve(action, principal, ttlMs)`

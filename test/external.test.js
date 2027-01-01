@@ -41,6 +41,12 @@ test("a signed token that can be used twice fails exactly the replay cases", () 
     assert.deepEqual(bad, ["replay denied", "replay after a denied attempt with other content still denied"]);
   }));
 
+test("a gate that refuses everything scores 0", () =>
+  withGate(python("refuse_everything.py"), async ({ Gate }) => {
+    assert.equal((await runSuite(Gate)).passed, 0);
+    assert.equal((await unseenTasks(Gate, { count: 20, seed: 7 })).passed, 0);
+  }));
+
 test("a gate that says no but acts anyway is caught by its effect count", (t) =>
   withGate(
     program(t, `globalThis.n??=0;if(m.op==="hello")say({ok:true,capabilities:["effects"]});else if(m.op==="approve")say({token:JSON.stringify(m.action)});else if(m.op==="execute"){n++;say({ok:m.token===JSON.stringify(m.action)})}else say({ok:true,count:n})`),
