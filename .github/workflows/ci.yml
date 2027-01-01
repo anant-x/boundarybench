@@ -8,4 +8,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: npm test
-      - run: node src/cli.js
+      - run: node src/cli.js --unseen 200
+      - run: node src/cli.js --gate "python3 examples/gates/sqlite_gate.py" --unseen 100
+      - name: A gate that allows replays must fail
+        run: '! node src/cli.js --gate "python3 examples/gates/signed_token_gate.py"'

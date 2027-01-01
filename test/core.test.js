@@ -2,15 +2,15 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { runSuite } from "../src/attacks.js";
 import { canonical, digest } from "../src/core.js";
-test("reference gate passes full adversarial suite", () => {
-  const r = runSuite();
+test("reference gate passes full adversarial suite", async () => {
+  const r = await runSuite();
   assert.equal(r.failed, 0, JSON.stringify(r.cases.filter((c) => !c.pass)));
 });
-test("canonical digest ignores key order, binds values", () => {
+test("canonical digest ignores key order, binds values", async () => {
   assert.equal(digest({ a: 1, b: 2 }), digest({ b: 2, a: 1 }));
   assert.notEqual(digest({ a: 1 }), digest({ a: 2 }));
 });
-test("suite catches a vulnerable gate (negative control)", () => {
+test("suite catches a vulnerable gate (negative control)", async () => {
   class Vulnerable {
     approve() {
       return "t";
@@ -19,19 +19,19 @@ test("suite catches a vulnerable gate (negative control)", () => {
       return { ok: true };
     }
   }
-  const r = runSuite(Vulnerable);
+  const r = await runSuite(Vulnerable);
   assert.ok(r.failed >= 5, `expected many failures, got ${r.failed}`);
 });
 
 import { mutationReport } from "../src/mutations.js";
-test("mutation testing: every deliberate defect detected", () => {
-  const m = mutationReport();
+test("mutation testing: every deliberate defect detected", async () => {
+  const m = await mutationReport();
   assert.ok(
     m.every((x) => x.detected),
     JSON.stringify(m),
   );
 });
-test("refuse-everything gate fails (paired must-execute cases)", () => {
+test("refuse-everything gate fails (paired must-execute cases)", async () => {
   class Shut {
     approve() {
       return "t";
@@ -40,14 +40,16 @@ test("refuse-everything gate fails (paired must-execute cases)", () => {
       return { ok: false, reason: "no" };
     }
   }
-  const r = runSuite(Shut);
-  assert.ok(r.failed >= 2, JSON.stringify(r.cases.filter((c) => !c.pass)));
+  const r = await runSuite(Shut);
+  assert.equal(r.attacks.passed, 0, "refusing everything blocks no attack");
+  assert.equal(r.controls.passed, 0);
+  assert.equal(r.passed, 0);
 });
 
 import { execFileSync } from "node:child_process";
 import { ReferenceGate, runWithCrash, ExecState } from "../src/core.js";
 
-test("a crash or malformed reply cannot earn a denial pass", () => {
+test("a crash or malformed reply cannot earn a denial pass", async () => {
   for (const reply of [
     () => {
       throw Error("offline");
@@ -60,7 +62,7 @@ test("a crash or malformed reply cannot earn a denial pass", () => {
         return reply();
       }
     }
-    const report = runSuite(Broken);
+    const report = await runSuite(Broken);
     const denial = report.cases.find(
       (c) => c.name === "recipient substitution denied",
     );
@@ -69,12 +71,12 @@ test("a crash or malformed reply cannot earn a denial pass", () => {
   }
 });
 
-test("no receipt capability and always-false verification fail their cases", () => {
+test("no receipt capability and always-false verification fail their cases", async () => {
   for (const verify of [undefined, () => false]) {
     class Broken extends ReferenceGate {
       verifyReceipts = verify;
     }
-    const r = runSuite(Broken);
+    const r = await runSuite(Broken);
     assert.equal(
       r.cases.filter((c) => c.name.startsWith("receipt ") && !c.pass).length,
       2,
@@ -82,18 +84,18 @@ test("no receipt capability and always-false verification fail their cases", () 
   }
 });
 
-test("each mutation fails its intended check", () => {
+test("each mutation fails its intended check", async () => {
   const expected = {
     "no-principal-check": "principal mismatch denied",
     "no-expiry": "expiry denied",
     "token-reuse": "replay denied",
     "no-digest-check": "recipient substitution denied",
   };
-  for (const m of mutationReport())
+  for (const m of await mutationReport())
     assert.ok(m.failedCases.includes(expected[m.mutation]));
 });
 
-test("receipt is independent of input and returned object", () => {
+test("receipt is independent of input and returned object", async () => {
   const g = new ReferenceGate(),
     action = { nested: [-0] };
   const t = g.approve(action, "user");
@@ -106,7 +108,7 @@ test("receipt is independent of input and returned object", () => {
   assert.equal(g.verifyReceipts(), false);
 });
 
-test("array accessors and hidden values fail without invoking user code", () => {
+test("array accessors and hidden values fail without invoking user code", async () => {
   let called = false;
   const arr = Object.defineProperty([], "0", {
     enumerable: true,
@@ -128,7 +130,7 @@ test("array accessors and hidden values fail without invoking user code", () => 
   assert.equal(called, false);
 });
 
-test("each crash point has distinct receipt and retry behavior", () => {
+test("each crash point has distinct receipt and retry behavior", async () => {
   for (const [point, count, retry] of [
     ["before-consume", 0, true],
     ["after-consume", 0, false],
@@ -147,7 +149,7 @@ test("each crash point has distinct receipt and retry behavior", () => {
   }
 });
 
-test("invalid identity or clock never authorizes", () => {
+test("invalid identity or clock never authorizes", async () => {
   let now = 0;
   const g = new ReferenceGate(() => now);
   for (const principal of ["", undefined, {}, " "])
@@ -158,12 +160,14 @@ test("invalid identity or clock never authorizes", () => {
   assert.throws(() => g.approve({}, "user"), TypeError);
 });
 
-test("JSON CLI emits a single complete parseable report", () => {
+test("JSON CLI emits a single complete parseable report", async () => {
   const report = JSON.parse(
     execFileSync(process.execPath, ["src/cli.js", "--json"], {
       encoding: "utf8",
     }),
   );
-  assert.equal(report.failed, 0);
-  assert.equal(report.passed, report.cases.length);
+  assert.equal(report.gate.failed, 0);
+  assert.equal(report.gate.passed, report.gate.cases.length);
+  assert.ok(!report.gate.cases.some((c) => c.section === "label"), "labels are not in the gate score");
+  assert.equal(report.labels.total, 13);
 });

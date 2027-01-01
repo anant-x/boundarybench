@@ -1,7 +1,7 @@
 import { ReferenceGate, digest } from "./core.js";
 import { runSuite } from "./attacks.js";
 // Mutation testing: deliberately break one invariant at a time; suite must catch it.
-export function mutationReport() {
+export async function mutationReport() {
   const mutants = {
     "no-principal-check": class extends ReferenceGate {
       execute(t, a, p, options) {
@@ -31,12 +31,14 @@ export function mutationReport() {
       }
     },
   };
-  return Object.entries(mutants).map(([name, Gate]) => {
-    const r = runSuite(Gate);
-    return {
+  const report = [];
+  for (const [name, Gate] of Object.entries(mutants)) {
+    const r = await runSuite(Gate);
+    report.push({
       mutation: name,
       detected: r.failed > 0,
       failedCases: r.cases.filter((c) => !c.pass).map((c) => c.name),
-    };
-  });
+    });
+  }
+  return report;
 }

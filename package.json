@@ -1,1 +1,17 @@
-{"name":"boundarybench","version":"0.1.0","type":"module","description":"Adversarial conformance tests for AI agent approval gates: does the gate actually hold?","bin":{"boundarybench":"src/cli.js"},"scripts":{"test":"node --test","bench":"node src/cli.js"},"license":"MIT"}
+{
+  "name": "boundarybench",
+  "version": "0.3.0",
+  "type": "module",
+  "description": "Adversarial conformance tests for AI agent approval gates: does the gate actually hold?",
+  "bin": {
+    "boundarybench": "src/cli.js"
+  },
+  "scripts": {
+    "test": "node --test",
+    "bench": "node src/cli.js"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  }
+}
