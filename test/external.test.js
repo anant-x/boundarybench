@@ -91,4 +91,5 @@ test("the command line: exit 0 on a sound gate, 1 on a broken one, 2 when it can
   assert.equal(run("--gate", python("signed_token_gate.py")).status, 1);
   assert.equal(run("--gate", "exit 4").status, 2);
   assert.equal(run("--unseen", "many").status, 2);
+  assert.equal(run("--unseen", "20", "--seed", "1013490152").status, 0);
 });

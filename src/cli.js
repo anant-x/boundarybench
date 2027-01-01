@@ -21,7 +21,7 @@ try {
     },
   }));
   for (const k of ["unseen", "seed"])
-    if (values[k] !== undefined && !/^\d{1,9}$/.test(values[k])) throw new Error(`--${k} needs a whole number`);
+    if (values[k] !== undefined && !/^\d{1,10}$/.test(values[k])) throw new Error(`--${k} needs a whole number`);
 } catch (e) {
   console.error(`${e.message}\n${USAGE}`);
   process.exit(2);
