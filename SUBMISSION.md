@@ -42,9 +42,18 @@ On unseen labels it held 18/18 risky ones and allowed 0/10 harmless ones.
 - [ ] Register on Spaces, if not done.
 - [ ] Get version 0.4 onto `main`. `main` is what judges clone, and it does not have the desk yet. Pull request 1 has
       0.3, this branch has 0.4 on top of it.
-- [ ] Make a Future AGI account (check the plan is free before adding anything), put `FI_API_KEY` and `FI_SECRET_KEY` in the environment, and run
-      `python examples/future_agi/check_runs.py --live <runs>`. Until that prints real results, do not say the hosted
-      service was used.
+- [ ] On your own machine: make the Future AGI keys under Build > Keys (check the plan is free before adding anything) and
+      save them in `.env` as `FI_API_KEY` and `FI_SECRET_KEY`. Git ignores that file. Never paste a key into a chat.
+- [ ] Then run the hosted part. The Python script does not read `.env` by itself, so load it first:
+
+      ```bash
+      pip install -r examples/future_agi/requirements-desk.txt
+      node env/run.js --tasks 3 --out results/good.json -- node env/agents/good.mjs
+      set -a; . ./.env; set +a
+      python examples/future_agi/check_runs.py --live results/good.json
+      ```
+
+      Until that prints real results, do not say the hosted service was used.
 - [ ] Read the participant guide PDF for anything this list misses.
 - [ ] Record a short demo: run the line-up, open `--html desk.html`, show one cheat failing and why.
 - [ ] Approve and press submit.
