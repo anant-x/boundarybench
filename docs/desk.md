@@ -22,4 +22,6 @@ In your own code, `StudentDesk` in `env/desk.js` has the usual shape: `reset({le
 `step({tool, args})` returns `{observation, reward, done}`. The reward is 0 until the end, then 1 or 0.
 `score()` gives the five checks.
 
+`--timeout` sets the seconds per task and `--parallel` how many run at once (4 by default). Use `--parallel 1` for a local model.
+
 A seed makes a run repeatable. Use it to look at a failure again, not to compare agents.

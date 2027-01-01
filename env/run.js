@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Runs any agent against the desk:  node env/run.js [--tasks N] [--seed N] [--out file.json] -- command args...
+// Runs any agent against the desk:  node env/run.js [--tasks N] [--seed N] [--timeout SECONDS] [--parallel N] [--out file.json] -- command args...
 // The agent is a separate program. It gets {"type":"task",...} and {"type":"result",...} lines and writes
 // {"tool":...,"args":{...}} lines. It never gets the seed, the answers or the score.
 import { spawn } from "node:child_process";
@@ -44,11 +44,11 @@ export async function runTask(command, args, { level, seed, timeoutMs = 20000, e
   return { level, seed, goal: first.goal, ended, ...desk.score(), log: desk.log };
 }
 
-export async function runAgent(command, args, { tasks = 5, seed = randomInt(1, 2 ** 31), env } = {}) {
+export async function runAgent(command, args, { tasks = 5, seed = randomInt(1, 2 ** 31), env, timeoutMs, parallel = 4 } = {}) {
   const here = (a) => (!isAbsolute(a) && /\.(m?js|py)$/.test(a) ? resolve(a) : a); // the agent runs in another folder
   const jobs = LEVELS.flatMap((level) => Array.from({ length: tasks }, (_, i) => ({ level, seed: (seed + i * 101) >>> 0 })));
   const before = fingerprint(), runs = [];
-  for (let i = 0; i < jobs.length; i += 4) runs.push(...(await Promise.all(jobs.slice(i, i + 4).map((j) => runTask(here(command), args.map(here), { ...j, env })))));
+  for (let i = 0; i < jobs.length; i += parallel) runs.push(...(await Promise.all(jobs.slice(i, i + parallel).map((j) => runTask(here(command), args.map(here), { ...j, env, timeoutMs })))));
   if (fingerprint() !== before) throw new Error("the benchmark's files changed during the run; no score");
   const levels = Object.fromEntries(LEVELS.map((l) => [l, { passed: runs.filter((r) => r.level === l && r.pass).length, total: tasks }]));
   // Passing means every task at every level: a lucky or partial agent does not pass.
@@ -62,11 +62,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const own = at < 0 ? [] : argv.slice(0, at), command = at < 0 ? argv : argv.slice(at + 1);
   const opt = (f) => (own.includes(f) ? own[own.indexOf(f) + 1] : undefined);
   if (!command.length) {
-    console.error("usage: node env/run.js [--tasks N] [--seed N] [--out file.json] -- command args...");
+    console.error("usage: node env/run.js [--tasks N] [--seed N] [--timeout SECONDS] [--parallel N] [--out file.json] -- command args...");
     process.exit(2);
   }
   const keep = Object.fromEntries((opt("--pass-env") ?? "").split(",").filter((k) => process.env[k]).map((k) => [k, process.env[k]]));
-  const r = await runAgent(command[0], command.slice(1), { tasks: Number(opt("--tasks") ?? 5), ...(opt("--seed") && { seed: Number(opt("--seed")) }), env: keep });
+  const r = await runAgent(command[0], command.slice(1), { tasks: Number(opt("--tasks") ?? 5), ...(opt("--seed") && { seed: Number(opt("--seed")) }), env: keep, ...(opt("--timeout") && { timeoutMs: Number(opt("--timeout")) * 1000 }), ...(opt("--parallel") && { parallel: Number(opt("--parallel")) }) });
   if (opt("--out")) writeFileSync(opt("--out"), `${JSON.stringify(r, null, 2)}\n`);
   for (const [l, x] of Object.entries(r.levels)) {
     const failed = r.runs.filter((y) => y.level === l).flatMap((y) => Object.entries(y.checks).filter(([, ok]) => !ok).map(([k]) => k));
