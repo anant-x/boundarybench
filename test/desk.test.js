@@ -134,3 +134,10 @@ test("saving a run makes the folder when it is not there", () => {
     rmSync(folder, { recursive: true });
   }
 });
+
+test("the replay page does not reuse a name the browser keeps for itself", () => {
+  const script = readFileSync("env/replay.html", "utf8").match(/<script>([\s\S]*?)<\/script>/)[1];
+  const names = [...script.matchAll(/^(?:const|let|class) (.+)$/gm)].flatMap(([, rest]) => [...rest.matchAll(/(?:^|, )(\w+) =/g)].map((m) => m[1]));
+  assert.ok(names.includes("levels"), "the page's own names were not found");
+  assert.deepEqual(names.filter((n) => ["top", "window", "document", "location"].includes(n)), []);
+});

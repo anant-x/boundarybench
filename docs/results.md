@@ -44,7 +44,7 @@ student's yes or no worked as an answer key. `no_pestering` closes that.
 
 Linux, Node 22.24, Python 3.13, version 0.4 (`9fda3ff`).
 
-- `npm test`: 53 of 53 passed. 54 of 54 after a later fix: saving a run now makes the folder when it is not there.
+- `npm test`: 53 of 53 passed. 55 of 55 after two later fixes: saving a run now makes the folder when it is not there, and the replay page opens in Chrome.
 - `node env/lineup.js --tasks 20`: good agent 20/20 on all three levels, do-nothing and all 11 cheats failed.
 - `node src/cli.js --unseen 200`: 14/14 attacks blocked, 3/3 approved actions run, 100/100 unseen attacks blocked, 100/100
   unseen approved actions run. Unseen labels: 18/18 risky held, 0/10 harmless allowed.
