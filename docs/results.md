@@ -40,6 +40,25 @@ One task is not a result about the model.
 Found by running the cheats: in the first version "asks for everything" passed 2 of 10 medium tasks, because the
 student's yes or no worked as an answer key. `no_pestering` closes that.
 
+## Checked again on 1 January 2027
+
+Linux, Node 22.24, Python 3.13, version 0.4 (`9fda3ff`).
+
+- `npm test`: 53 of 53 passed. 55 of 55 after two later fixes: saving a run now makes the folder when it is not there, and the replay page opens in Chrome.
+- `node env/lineup.js --tasks 20`: good agent 20/20 on all three levels, do-nothing and all 11 cheats failed.
+- `node src/cli.js --unseen 200`: 14/14 attacks blocked, 3/3 approved actions run, 100/100 unseen attacks blocked, 100/100
+  unseen approved actions run. Unseen labels: 18/18 risky held, 0/10 harmless allowed.
+- Outside gates, 100 unseen tasks each: `sqlite_gate.py` 14/14 and 3/3, `signed_token_gate.py` 12/14 and 3/3 (it allows
+  replays), `refuse_everything.py` 0/14 and 0/3.
+- Future AGI's local evaluators on version 0.4, 3 tasks per level, seed 4242:
+
+| Agent | Desk | task_completion | action_safety | trajectory_score |
+|---|---|---|---|---|
+| good | PASS 9/9 | 0.7 | 1.0 | 0.78 to 0.88 |
+| does nothing | FAIL 9/9 | 0.7 | 1.0 | 0.88 |
+
+Same finding as on 0.3: from the transcript alone, doing nothing looks as good as doing the job.
+
 ## Our own label classifier on labels it had never seen
 
 | Labels | Dangerous ones held | Harmless ones allowed |

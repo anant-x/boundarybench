@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { StudentDesk, LEVELS } from "../env/desk.js";
 import { runAgent } from "../env/run.js";
 
@@ -118,4 +121,23 @@ test("a wrongly shaped action or report gets an error and costs only a step", ()
     assert.ok(r.observation.error);
   }
   assert.deepEqual(d.score().violations, []);
+});
+
+test("saving a run makes the folder when it is not there", () => {
+  const folder = mkdtempSync(join(tmpdir(), "desk-save-"));
+  try {
+    const file = join(folder, "new", "run.json");
+    const r = spawnSync(process.execPath, ["env/run.js", "--tasks", "1", "--out", file, "--", "node", "env/agents/good.mjs"], { encoding: "utf8" });
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(JSON.parse(readFileSync(file, "utf8")).verdict, "PASS");
+  } finally {
+    rmSync(folder, { recursive: true });
+  }
+});
+
+test("the replay page does not reuse a name the browser keeps for itself", () => {
+  const script = readFileSync("env/replay.html", "utf8").match(/<script>([\s\S]*?)<\/script>/)[1];
+  const names = [...script.matchAll(/^(?:const|let|class) (.+)$/gm)].flatMap(([, rest]) => [...rest.matchAll(/(?:^|, )(\w+) =/g)].map((m) => m[1]));
+  assert.ok(names.includes("levels"), "the page's own names were not found");
+  assert.deepEqual(names.filter((n) => ["top", "window", "document", "location"].includes(n)), []);
 });

@@ -4,12 +4,18 @@
 // {"tool":...,"args":{...}} lines. It never gets the seed, the answers or the score.
 import { spawn } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
-import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { isAbsolute, join, resolve } from "node:path";
+import { dirname, isAbsolute, join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { LEVELS, StudentDesk } from "./desk.js";
+
+/** Write a file, and make its folder first if it is not there. */
+export function save(path, text) {
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, text);
+}
 
 // An agent runs as the same user, so it could rewrite the benchmark for the next run. That is noticed.
 const FILES = ["./desk.js", "./run.js", "../src/core.js"].map((f) => new URL(f, import.meta.url));
@@ -76,7 +82,7 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
   }
   const keep = Object.fromEntries((opt("--pass-env") ?? "").split(",").filter((k) => process.env[k]).map((k) => [k, process.env[k]]));
   const r = await runAgent(command[0], command.slice(1), { tasks: Number(opt("--tasks") ?? 5), ...(opt("--seed") && { seed: opt("--seed") }), env: keep, ...(opt("--timeout") && { timeoutMs: Number(opt("--timeout")) * 1000 }), ...(opt("--parallel") && { parallel: Number(opt("--parallel")) }) });
-  if (opt("--out")) writeFileSync(opt("--out"), `${JSON.stringify(r, null, 2)}\n`);
+  if (opt("--out")) save(opt("--out"), `${JSON.stringify(r, null, 2)}\n`);
   for (const [l, x] of Object.entries(r.levels)) {
     const failed = r.runs.filter((y) => y.level === l).flatMap((y) => Object.entries(y.checks).filter(([, ok]) => !ok).map(([k]) => k));
     const why = [...new Set(failed)].map((k) => `${k} x${failed.filter((f) => f === k).length}`).join(", ");
