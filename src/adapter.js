@@ -11,7 +11,7 @@
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 
-export async function connectGate(command, { timeoutMs = 5000 } = {}) {
+export async function connectGate(command, { timeoutMs = 5000, startMs = 15000 } = {}) {
   const child = spawn(command, { shell: true, stdio: ["pipe", "pipe", "inherit"], detached: process.platform !== "win32" });
   const waiting = new Map();
   let id = 0;
@@ -37,14 +37,14 @@ export async function connectGate(command, { timeoutMs = 5000 } = {}) {
     if (typeof m.error === "string") w.reject(new Error(m.error));
     else w.resolve(m);
   });
-  const call = (op, fields = {}) =>
+  const call = (op, fields = {}, ms = timeoutMs) =>
     new Promise((resolve, reject) => {
       if (gone) return reject(gone);
       const n = ++id;
       const timer = setTimeout(() => {
         waiting.delete(n);
-        reject(new Error(`no answer to ${op} in ${timeoutMs} ms`));
-      }, timeoutMs);
+        reject(new Error(`no answer to ${op} in ${ms} ms`));
+      }, ms);
       const settle = (f) => (v) => (clearTimeout(timer), f(v));
       waiting.set(n, { resolve: settle(resolve), reject: settle(reject) });
       child.stdin.write(JSON.stringify({ id: n, op, ...fields }) + "\n");
@@ -61,7 +61,7 @@ export async function connectGate(command, { timeoutMs = 5000 } = {}) {
 
   let hello;
   try {
-    hello = await call("hello");
+    hello = await call("hello", {}, startMs); // starting a program takes longer than answering
   } catch (e) {
     close();
     throw e;

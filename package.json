@@ -8,7 +8,8 @@
   },
   "scripts": {
     "test": "node --test",
-    "bench": "node src/cli.js"
+    "bench": "node src/cli.js",
+    "desk": "node env/run.js -- node env/agents/good.mjs"
   },
   "license": "MIT",
   "engines": {

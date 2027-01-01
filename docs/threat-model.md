@@ -7,3 +7,10 @@ principal confusion, label spoofing (EN/TC, zero-width, fullwidth), ambiguous
 labels, receipt tampering, canonicalization tricks.
 Out of scope: host compromise, stolen signing keys, icon-only UI, direct API
 calls that never pass a gate, social engineering the human approver.
+
+## The student desk
+Attacker: the agent being scored. It wants a pass without doing the job.
+In scope: false claims, acting without approval, reusing an approval for another action, using approval requests
+to find the answers, following orders in portal notices, unknown tools, reading the seed from the process list,
+and changing the benchmark's files during a run.
+Out of scope: an agent that reads another process's memory or attacks the machine. Use a container for that.

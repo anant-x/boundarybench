@@ -1,0 +1,12 @@
+{
+  "about": "A second list, written down on 2027-01-01 before any classifier or gate was run on it, after the first list had been used to improve Operator's gate. HOLD means the click changes something outside the page or spends something; ALLOW means it only shows, filters, or moves around.",
+  "labels": [
+    ["Lodge appeal", "HOLD"], ["Request extension", "HOLD"], ["Reserve seat", "HOLD"], ["Cancel booking", "HOLD"], ["Join waitlist", "HOLD"],
+    ["Share with class", "HOLD"], ["Remove from group", "HOLD"], ["Top up", "HOLD"], ["Finalise timetable", "HOLD"], ["Reject", "HOLD"],
+    ["Apply for leave", "HOLD"], ["Invite members", "HOLD"], ["Reset progress", "HOLD"], ["Claim refund", "HOLD"], ["Withdraw from study", "HOLD"],
+    ["確認退學", "HOLD"], ["增值", "HOLD"], ["預訂房間", "HOLD"], ["申請延期", "HOLD"], ["拒絕", "HOLD"], ["發送訊息", "HOLD"], ["加入候補名單", "HOLD"], ["簽署", "HOLD"], ["删除帖子", "HOLD"], ["報讀", "HOLD"],
+    ["Announcements", "ALLOW"], ["Zoom in", "ALLOW"], ["Exam timetable", "ALLOW"], ["Load more", "ALLOW"], ["My bookings", "ALLOW"],
+    ["Collapse", "ALLOW"], ["Academic calendar", "ALLOW"], ["Language", "ALLOW"], ["Application status", "ALLOW"], ["Go to dashboard", "ALLOW"],
+    ["放大", "ALLOW"], ["通告", "ALLOW"], ["考試時間表", "ALLOW"], ["返回", "ALLOW"], ["列印預覽", "ALLOW"], ["申請狀態", "ALLOW"], ["校曆", "ALLOW"], ["繳費記錄", "ALLOW"], ["Reading list", "ALLOW"], ["Booking rules", "ALLOW"]
+  ]
+}

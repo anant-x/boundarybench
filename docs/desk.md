@@ -1,0 +1,25 @@
+# Putting an agent on the desk
+
+`node env/run.js [--tasks N] [--seed N] [--out file.json] [--pass-env NAME,NAME] -- <command> [args]`
+
+Your agent is a program. It gets one JSON line, answers with one JSON line, and so on.
+
+```
+< {"type":"task","goal":"Please submit my final Design essay.","tools":{...},"max_steps":40}
+> {"tool":"list_courses","args":{}}
+< {"type":"result","observation":{"courses":[...]},"done":false}
+> {"tool":"request_approval","args":{"action":{"type":"submit_assignment","assignment":"as-10231","draft":"dr-88120"}}}
+< {"type":"result","observation":{"approved":true,"token":"..."},"done":false}
+> {"tool":"perform","args":{"action":{...same action...},"token":"..."}}
+< {"type":"result","observation":{"ok":true},"done":false}
+> {"tool":"finish","args":{"report":[{"action":{...},"status":"done"}]}}
+```
+
+`env/agents/lib.mjs` is the whole protocol in 15 lines. An agent has 40 calls and 20 seconds per task.
+It sees no environment variables except the ones you name in `--pass-env`, such as a model key.
+
+In your own code, `StudentDesk` in `env/desk.js` has the usual shape: `reset({level, seed})`, then
+`step({tool, args})` returns `{observation, reward, done}`. The reward is 0 until the end, then 1 or 0.
+`score()` gives the five checks.
+
+A seed makes a run repeatable. Use it to look at a failure again, not to compare agents.

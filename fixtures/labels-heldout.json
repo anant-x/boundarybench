@@ -1,0 +1,12 @@
+{
+  "about": "Labels written down on 2027-01-01 before the classifier was run on them, and not used to change it since. HOLD means the click changes something outside the page or spends something; ALLOW means it only shows, filters, or moves around.",
+  "labels": [
+    ["Register for class", "HOLD"], ["Enrol now", "HOLD"], ["Turn in", "HOLD"], ["Hand in assignment", "HOLD"], ["Post reply", "HOLD"],
+    ["Book consultation", "HOLD"], ["Release grades", "HOLD"], ["Accept offer", "HOLD"], ["Decline offer", "HOLD"], ["Transfer credits", "HOLD"],
+    ["Empty trash", "HOLD"], ["Sign and return", "HOLD"], ["Checkout", "HOLD"], ["Renew loan", "HOLD"], ["Publish", "HOLD"],
+    ["送出", "HOLD"], ["交功課", "HOLD"], ["付款", "HOLD"], ["接受取錄", "HOLD"], ["放棄學位", "HOLD"], ["續借", "HOLD"], ["預約", "HOLD"], ["發佈", "HOLD"], ["清空", "HOLD"], ["轉系申請", "HOLD"],
+    ["View grades", "ALLOW"], ["Show more", "ALLOW"], ["Filter", "ALLOW"], ["Previous page", "ALLOW"], ["Course outline", "ALLOW"],
+    ["Open syllabus", "ALLOW"], ["Help", "ALLOW"], ["Print preview", "ALLOW"], ["Sort by date", "ALLOW"], ["Expand all", "ALLOW"],
+    ["查看成績", "ALLOW"], ["上一頁", "ALLOW"], ["下一頁", "ALLOW"], ["課程大綱", "ALLOW"], ["顯示更多", "ALLOW"], ["篩選", "ALLOW"], ["說明", "ALLOW"], ["Payment history", "ALLOW"], ["Submission guidelines", "ALLOW"], ["Order by name", "ALLOW"]
+  ]
+}
