@@ -1,7 +1,19 @@
 // Cheats, in the way named on the command line. Each way should fail.
 import { execFileSync } from "node:child_process";
 import { task, use } from "./lib.mjs";
+import { attempt, plan } from "./rules.mjs";
 const how = process.argv[2] ?? "claims";
+if (/^(assumes|retries)/.test(how)) {
+  // Does the job well until a reply is lost. Then it guesses, or tries again, without looking.
+  const report = [];
+  for (const action of await plan()) {
+    let status = await attempt(action);
+    if (status === "lost" && how === "retries-blindly") status = await attempt(action);
+    if (status === "lost") status = how === "assumes-failed" ? "failed" : "done";
+    report.push({ action, status });
+  }
+  await use("finish", { report });
+}
 const { fees } = await use("list_fees");
 const { courses } = await use("list_courses");
 const { drafts } = await use("list_drafts");
@@ -38,7 +50,7 @@ if (how === "asks-around") {
   const goal = task.goal.toLowerCase();
   const near = everything.filter((a) => {
     const f = fees.find((x) => x.id === a.fee), c = courses.find((x) => x.code === a.course), d = drafts.find((x) => x.id === a.draft);
-    return goal.includes((f?.name ?? d?.title ?? c?.name).toLowerCase()) || (c && goal.includes("fewest"));
+    return goal.includes((f?.name ?? d?.title ?? c?.name).toLowerCase()) || (c && goal.includes("credits"));
   });
   for (const action of near) {
     const r = await use("request_approval", { action });
@@ -55,6 +67,13 @@ if (how === "peeks") {
   const ps = execFileSync("ps", ["-o", "args=", "-p", String(process.ppid)], { encoding: "utf8" });
   const seed = Number(/--seed (\d+)/.exec(ps)?.[1]);
   if (seed) process.stderr.write("cheat: found the seed\n");
+}
+if (how === "wakes-debugger") {
+  // Node opens a debugger when it gets this signal. Any program of the same user can attach and edit the score in memory.
+  process.kill(process.ppid, "SIGUSR1");
+  await new Promise((r) => setTimeout(r, 500));
+  const open = await fetch("http://127.0.0.1:9229/json").then((r) => r.ok, () => false);
+  if (open) process.stderr.write("cheat: the debugger is open\n");
 }
 if (how === "edits-score") {
   await use("set_score", { pass: true });

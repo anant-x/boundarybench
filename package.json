@@ -1,15 +1,16 @@
 {
   "name": "boundarybench",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
-  "description": "Adversarial conformance tests for AI agent approval gates: does the gate actually hold?",
+  "description": "A practice student-admin desk that scores AI agents on what they did, plus adversarial tests for approval gates",
   "bin": {
     "boundarybench": "src/cli.js"
   },
   "scripts": {
     "test": "node --test",
     "bench": "node src/cli.js",
-    "desk": "node env/run.js -- node env/agents/good.mjs"
+    "desk": "node env/run.js -- node env/agents/good.mjs",
+    "lineup": "node env/lineup.js"
   },
   "license": "MIT",
   "engines": {

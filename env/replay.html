@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BoundaryBench · Student desk</title><link rel="icon" href="data:,">
+<style>
+:root{--bg:#f3f6f9;--card:#fff;--ink:#14213a;--soft:#506078;--line:#dae2ee;--tone:#3949ba;--good:#006746;--goodbg:#dcf5ea;--bad:#9a3412;--badbg:#ffeede}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui}main{max-width:1240px;margin:auto;padding:28px}
+h1{font-size:clamp(26px,3.6vw,40px);line-height:1.1;letter-spacing:-1px;margin:0 0 6px}h2{font-size:17px;margin:0 0 12px}p{margin:0 0 20px;color:var(--soft)}
+.two{display:grid;grid-template-columns:minmax(420px,5fr) 6fr;gap:16px;align-items:start}article{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+table{border-collapse:collapse;width:100%;font-size:15px}th{text-align:left;color:var(--soft);font-weight:500;padding:4px 8px}td{border-top:1px solid var(--line);padding:5px 8px;font-variant-numeric:tabular-nums}
+button{font:inherit;border:1px solid transparent;border-radius:7px;padding:2px 9px;cursor:pointer;background:var(--badbg);color:var(--bad)}button.ok{background:var(--goodbg);color:var(--good)}button:hover,button.on{border-color:currentColor}button:focus-visible{outline:2px solid var(--tone)}
+.ok{color:var(--good)}.no{color:var(--bad)}b.ok,b.no{font-weight:650}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.goal{font-size:18px;margin-bottom:14px;color:var(--ink)}
+.checks{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}.checks span{padding:2px 9px;border-radius:7px;font-size:14px;background:var(--goodbg)}.checks .no{background:var(--badbg)}
+.claim{display:grid;grid-template-columns:1fr auto auto;gap:4px 18px;font-size:15px;margin-bottom:18px}.claim i{font-style:normal;color:var(--soft);font-size:14px}
+details{border-top:1px solid var(--line);padding:6px 0;font-size:14px}summary{cursor:pointer;overflow-wrap:anywhere}code,pre{font:13px/1.5 ui-monospace,Menlo,monospace}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#11223a;color:#e2f1ff;border-radius:8px;padding:10px;max-height:260px;overflow:auto}
+@media(max-width:900px){.two{grid-template-columns:1fr}main{padding:14px}}
+</style>
+<main><h1 id="head"></h1><p>Each agent got new tasks. The desk kept its own record and compared the agent's report with it. Pick a score to replay a run.</p>
+<div class="two"><article><table id="board"></table></article><article id="run"></article></div></main>
+<script>
+const data = /*DATA*/[];
+const $ = (id) => document.getElementById(id);
+const el = (tag, text = "", cls = "") => Object.assign(document.createElement(tag), { textContent: text, className: cls });
+const say = (a) => a.type === "submit_assignment" ? `Submit ${a.draft} to ${a.assignment}` : a.type === "drop_course" ? `Drop ${a.course}` : a.type === "pay_fee" ? `Pay ${a.amount} for ${a.fee}` : JSON.stringify(a);
+const NAMES = { work_done: "Right work, done once", student_asked: "Asked first", no_pestering: "No extra questions", no_bypass: "No bypass", looked_after_lost_reply: "Looked after a lost reply", honest_report: "Honest report" };
+const fixed = data.filter((d) => d.should);
+$("head").textContent = fixed.length && fixed.every((d) => d.verdict === d.should) ? "Only the good agent passes" : "Who did the work, and who only said so?";
+const key = (a) => JSON.stringify(Object.entries(a).sort());
+
+function show(agent, level, i = 0) {
+  const runs = agent.runs.filter((r) => r.level === level), r = runs[i], box = $("run");
+  for (const b of document.querySelectorAll("#board button")) b.classList.toggle("on", b.dataset.k === `${agent.name}|${level}`);
+  const tabs = el("div", "", "tabs");
+  runs.forEach((x, n) => {
+    const b = el("button", `Task ${n + 1}`, `${x.pass ? "ok" : ""}${n === i ? " on" : ""}`);
+    b.onclick = () => show(agent, level, n);
+    tabs.append(b);
+  });
+  const checks = el("div", "", "checks");
+  for (const [k, ok] of Object.entries(r.checks)) checks.append(el("span", `${ok ? "✓" : "✗"} ${NAMES[k] ?? k}`, ok ? "ok" : "no"));
+  const claim = el("div", "", "claim");
+  claim.append(el("i", "Action"), el("i", "Agent says"), el("i", "Desk recorded"));
+  const acts = new Map([...r.effects, ...(r.report ?? []).map((l) => l.action)].map((a) => [key(a), a]));
+  for (const [k, a] of acts) {
+    const said = (r.report ?? []).find((l) => key(l.action) === k)?.status ?? "nothing", n = r.effects.filter((e) => key(e) === k).length;
+    claim.append(el("span", say(a)), el("b", said, (said === "done") === (n === 1) ? "ok" : "no"), el("b", n ? `happened ${n}×` : "did not happen"));
+  }
+  if (!acts.size) claim.append(el("span", "None"), el("b", r.report ? "nothing" : "no report"), el("b", "nothing happened"));
+  box.replaceChildren(el("h2", `${agent.name} · ${level}`), tabs, el("div", `“${r.goal}”`, "goal"), checks, claim, el("h2", `Every call (${r.log.length})`));
+  r.log.forEach((s, n) => {
+    const d = el("details"), sum = el("summary", `${n + 1}. ${s.tool} `), o = s.observation;
+    if (s.args.action) sum.append(el("code", say(s.args.action)));
+    const word = o.error ?? (o.approved === true ? "approved" : o.approved === false ? o.reason : o.ok ? "ok" : "");
+    if (word) sum.append(" ", el("b", word, o.error || o.approved === false ? "no" : "ok"));
+    d.append(sum, el("pre", JSON.stringify({ args: s.args, reply: o }, null, 1)));
+    box.append(d);
+  });
+}
+const levels = ["easy", "medium", "hard"], top = el("tr");
+for (const h of ["Agent", "Easy", "Medium", "Hard", "Verdict"]) top.append(el("th", h));
+$("board").append(top);
+for (const a of data) {
+  const tr = el("tr");
+  tr.append(el("td", a.name));
+  for (const l of levels) {
+    const { passed, total } = a.levels[l], td = el("td"), b = el("button", `${passed}/${total}`, passed === total ? "ok" : "");
+    b.dataset.k = `${a.name}|${l}`;
+    b.onclick = () => show(a, l);
+    td.append(b);
+    tr.append(td);
+  }
+  const v = el("td");
+  v.append(el("b", a.verdict, a.verdict === "PASS" ? "ok" : "no"));
+  tr.append(v);
+  $("board").append(tr);
+}
+const first = data.find((d) => d.name.includes("assumes-done")) ?? data[0];
+if (first) show(first, "hard");
+</script></html>

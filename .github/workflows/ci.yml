@@ -10,6 +10,8 @@ jobs:
       - run: npm test
       - run: node src/cli.js --unseen 200
       - run: node src/cli.js --gate "python3 examples/gates/sqlite_gate.py" --unseen 100
+      - name: Only the good agent may pass the desk
+        run: node env/lineup.js --tasks 10
       - run: node env/run.js -- node env/agents/good.mjs
       - name: An agent that does nothing must fail
         run: '! node env/run.js -- node env/agents/nothing.mjs'
