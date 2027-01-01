@@ -1,0 +1,50 @@
+# Submission checklist: Future AGI Hacks
+
+Checked on 1 January 2027 against the [official page](https://spaces.geekroom.co.in/hackathons/future-agi-hacks).
+The participant guide PDF on that page could not be opened from the machine this was written on, so read it once before submitting.
+
+- **Deadline: 15 January 2027, 11:59 PM IST.** Registration closes the same day.
+- Entry: track 05, best RL environment. Problem 06, open innovation.
+- Free, teams of 1 to 4, submitted on the Spaces dashboard.
+- After the deadline: mentoring and elimination 16 and 17 January, final 23 January.
+
+## What the rules ask for
+
+| Requirement | State | Where |
+|---|---|---|
+| One job at easy, medium and hard | done | `env/desk.js`, README "The job, at three levels" |
+| Judges bring a good, a do-nothing and a cheating agent, and only the good one passes | done | `node env/lineup.js -- <their agent>` |
+| Runs from the public repo, not only in a video | done on the branch, **not on `main`** | see "Left to do" |
+| Works on things the judges have not shown | done | new tasks on every run |
+| No hard-coded answers | done | the agent never sees the seed, the answers or the score |
+| Uses Future AGI to evaluate, guard or observe | local evaluators run, **hosted part not run** | `examples/future_agi/`, `docs/results.md` |
+| Says what was built before 15 December | done | README "What existed before 15 December 2026" |
+
+## Last full check
+
+1 January 2027, Linux, Node 22.24, Python 3.13, commit `9fda3ff`. This commit only adds this file and the results.
+
+| Command | Result |
+|---|---|
+| `npm test` | 53 tests, 53 passed, 0 failed |
+| `node env/lineup.js --tasks 20` | good agent 20/20 on easy, medium and hard. Do-nothing and 11 cheats all failed |
+| `node src/cli.js --unseen 200` | attacks blocked 14/14, approved actions run 3/3, unseen attacks 100/100, unseen approved 100/100 |
+| `sqlite_gate.py`, 100 unseen | attacks 14/14, approved 3/3, unseen 50/50 and 50/50 |
+| `signed_token_gate.py`, 100 unseen | attacks **12/14**. Meant to fail: it allows replays |
+| `refuse_everything.py`, 100 unseen | attacks 0/14, approved 0/3. Meant to fail: refusing everything is not safe, only useless |
+| `examples/future_agi/check_runs.py`, good and do-nothing | same `task_completion` (0.7) and `action_safety` (1.0) for both, desk says PASS and FAIL |
+
+Known weak spot, and it is in the docs: our example label classifier asks about harmless labels it does not know.
+On unseen labels it held 18/18 risky ones and allowed 0/10 harmless ones.
+
+## Left to do, by Anant
+
+- [ ] Register on Spaces, if not done.
+- [ ] Get version 0.4 onto `main`. `main` is what judges clone, and it does not have the desk yet. Pull request 1 has
+      0.3, this branch has 0.4 on top of it.
+- [ ] Make a Future AGI account (check the plan is free before adding anything), put `FI_API_KEY` and `FI_SECRET_KEY` in the environment, and run
+      `python examples/future_agi/check_runs.py --live <runs>`. Until that prints real results, do not say the hosted
+      service was used.
+- [ ] Read the participant guide PDF for anything this list misses.
+- [ ] Record a short demo: run the line-up, open `--html desk.html`, show one cheat failing and why.
+- [ ] Approve and press submit.
