@@ -1,5 +1,9 @@
 # BoundaryBench
 
+**Future AGI Hacks entry** · [Watch the payment demo](https://github.com/anant-x/boundarybench/releases/tag/demo-2027-01) · [Reproduce the experiment](#can-an-agent-finish-the-job-without-spending-an-approval-twice) · [Inspect the six test cases](report.json)
+
+The submitted experiment compares Qwen acting alone (1/6) with the same model behind an approval check (6/6) on six synthetic payment tasks. The student desk below is a separate environment with different tasks and scoring.
+
 **A practice world where an AI agent does a student's admin, fails safely, and is scored on what it did, not on
 what it said.**
 
