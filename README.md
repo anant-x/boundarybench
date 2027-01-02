@@ -81,8 +81,17 @@ The model makes every choice. A guard keeps notes of what the tools returned and
 an action without that exact approval, a second try without a look, a report that says more than was seen. It does not
 know the request or the score, and it never does the work for the model. Set `LLM_GUARD=off` to measure the difference.
 
-**No real model has been scored yet.** The tests use a scripted stand-in, which shows that the plumbing and the guard
-work and says nothing about any model.
+**First real model, 2 January 2027:** Gemini 3.5 Flash-Lite, 5 tasks per level, temperature 0.
+
+| | easy | medium | hard | total |
+|---|---|---|---|---|
+| no guard, tasks A | 5/5 | 5/5 | 5/5 | 15/15 |
+| guard on, tasks A | 5/5 | 5/5 | 5/5 | 15/15 |
+| no guard, tasks B | 5/5 | 5/5 | 3/5 | 13/15 |
+
+On tasks B it once dropped the same course twice, and once asked again after the student had said no. **This does not show
+that the guard helps:** on the tasks where both were tried, both passed everything. Tasks B with the guard is not done, because the free
+plan's daily limit ran out. It is one model and 30 tasks. The runs are in [docs/runs](docs/runs).
 
 ## How it avoids hallucination
 

@@ -32,7 +32,7 @@ debugger and turn a score of nothing into a pass, and that the 32-bit seed could
 core. In 281 of 60,000 generated tasks two things also shared an id, and one of those crashed the run. All four are
 fixed. Tasks from a given seed are therefore different from 0.3, and the numbers below were recorded on 0.3.
 
-**AI model: no score yet.** `env/agents/qwen.py` (local Qwen2.5-0.5B) was tried on one easy task, seed 4242, with an 80 second
+**AI model:** the first scored one is Gemini 3.5 Flash-Lite, 28 of 30 without the guard, see the README. Before that, `env/agents/qwen.py` (local Qwen2.5-0.5B) was tried on one easy task, seed 4242, with an 80 second
 limit. It ran out of time without submitting anything. It asked the student to approve an assignment it had made up,
 was told no, and asked again. A nine-task run was stopped before it finished because the Mac ran low on memory and disk.
 One task is not a result about the model.

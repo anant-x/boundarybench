@@ -1,7 +1,7 @@
 # Submission checklist: Future AGI Hacks
 
 Checked on 1 January 2027 against the [official page](https://spaces.geekroom.co.in/hackathons/future-agi-hacks).
-The participant guide PDF on that page could not be opened from the machine this was written on, so read it once before submitting.
+The participant guide PDF was read on 2 January 2027.
 
 - **Deadline: 15 January 2027, 11:59 PM IST.** Registration closes the same day.
 - Entry: track 05, best RL environment. Problem 06, open innovation.
@@ -14,7 +14,11 @@ The participant guide PDF on that page could not be opened from the machine this
 |---|---|---|
 | One job at easy, medium and hard | done | `env/desk.js`, README "The job, at three levels" |
 | Judges bring a good, a do-nothing and a cheating agent, and only the good one passes | done | `node env/lineup.js -- <their agent>` |
-| Runs from the public repo, not only in a video | done on `main` | version 0.4. Later fixes are in the open pull request |
+| Runs from the public repo, not only in a video | done on `main` | version 0.4, with the later fixes merged |
+| Demo video, up to 3 minutes | done, under 2 minutes, computer-generated voice, labelled on screen. The guide does not mention generated voices | kept outside this repo until it is approved |
+| Screenshots of traces and evals | **not done**, needs Future AGI keys | `check_runs.py --live` |
+| One thing fixed because a trace or eval showed it was wrong (bonus) | partly: the evaluators gave a do-nothing agent the same marks as the good one, so the desk scores from its own record | `docs/results.md` |
+| One paragraph on avoiding hallucination | done | README "How it avoids hallucination" |
 | Works on things the judges have not shown | done | new tasks on every run |
 | No hard-coded answers | done | the agent never sees the seed, the answers or the score |
 | Uses Future AGI to evaluate, guard or observe | local evaluators run, **hosted part not run** | `examples/future_agi/`, `docs/results.md` |
@@ -43,7 +47,6 @@ On unseen labels it held 18/18 risky ones and allowed 0/10 harmless ones.
 ## Left to do, by Anant
 
 - [ ] Register on Spaces, if not done.
-- [ ] Merge the open pull request. Without it the replay page on `main` does not work.
 - [ ] On your own machine: make the Future AGI keys under Build > Keys (check the plan is free before adding anything) and
       save them in `.env` as `FI_API_KEY` and `FI_SECRET_KEY`. Git ignores that file. Never paste a key into a chat.
 - [ ] Then run the hosted part. The Python script does not read `.env` by itself, so load it first:
@@ -56,8 +59,5 @@ On unseen labels it held 18/18 risky ones and allowed 0/10 harmless ones.
       ```
 
       Until that prints real results, do not say the hosted service was used.
-- [ ] Read the participant guide PDF for anything this list misses.
-- [ ] Pick the demo video. "BoundaryBench - competition demo" shows the approval desk (`report.json`, Qwen, 6 of 6), not the
-      student desk, which is the three-level entry. "BoundaryBench-student-desk-clip" shows that one: a real line-up of 13
-      agents and five replays, with captions and no voice. Use both, or talk over the second. It is a screen capture made by a script.
+- [ ] Watch the demo video and put it online.
 - [ ] Approve and press submit.
